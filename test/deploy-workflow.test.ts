@@ -100,6 +100,20 @@ describe('deploy workflow', () => {
     expect(runs(deploy)).not.toMatch(/PASSWORD/);
   });
 
+  it('logs in with an SFTP private key when one is set, else the password', async () => {
+    const [, deploy] = await deployJob();
+    const env = Object.assign({}, ...deploy.steps.map((s) => s.env ?? {}));
+    expect(env.SFTP_PRIVATE_KEY).toBe('${{ secrets.SFTP_PRIVATE_KEY }}');
+
+    const script = runs(deploy);
+    // The key is used only when set, from a private file, through ssh's -i.
+    expect(script).toMatch(/if \[ -n "\$SFTP_PRIVATE_KEY" \]/);
+    expect(script).toMatch(/(chmod 600|install -m 600)/);
+    expect(script).toMatch(/sftp:connect-program[^\n]*-i /);
+    // Neither secret is ever interpolated into a command line.
+    for (const step of deploy.steps) expect(step.run ?? '').not.toContain('${{');
+  });
+
   it('is documented in the README: the deploy switch and every secret it reads', async () => {
     const readme = await readFile(join(ROOT, 'README.md'), 'utf8');
     const names = new Set([...(await text()).matchAll(/\b(?:secrets|vars)\.([A-Z_]+)/g)].map((m) => m[1]));
