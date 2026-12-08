@@ -1,0 +1,152 @@
+/*
+ * Global theme for figge.dk.
+ *
+ * Mostly black and white with one muted terminal-green accent, used for the
+ * cursor, links and `$` prompts (mark prompts with class="prompt"). Light and
+ * dark follow prefers-color-scheme. Headings use the Logo's Roboto Mono; body
+ * text uses Inter. Both are self-hosted via Fontsource (imported in Base.astro),
+ * latin subset only.
+ */
+
+:root {
+  color-scheme: light dark;
+
+  --bg: #fbfbfa;
+  --surface: #f0f0ee;
+  --text: #121212;
+  --muted: #555;
+  --rule: #d9d9d6;
+  --accent: #2b7a4b;
+  /* The cursor on the Mark's black square, in either theme. */
+  --accent-on-mark: #6fd39a;
+  --mark-edge: #000;
+
+  --font-mono: 'Roboto Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  --measure: 44rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f100f;
+    --surface: #1a1b1a;
+    --text: #e9e9e6;
+    --muted: #a3a3a0;
+    --rule: #2e302e;
+    --accent: #7cc49a;
+    /* Lift the black square off the dark page. */
+    --mark-edge: #444;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 100%;
+  line-height: 1.6;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0 auto;
+  max-width: var(--measure);
+  padding: 3rem 1.25rem 4rem;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+h1 {
+  font-size: clamp(1.75rem, 5vw, 2.5rem);
+}
+
+h2 {
+  font-size: 1.5rem;
+  margin-top: 3.5rem;
+}
+
+h3 {
+  font-size: 1.125rem;
+}
+
+code,
+kbd,
+samp,
+pre {
+  font-family: var(--font-mono);
+}
+
+a {
+  color: var(--accent);
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.18em;
+}
+
+a:hover {
+  text-decoration-thickness: 0.15em;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+hr {
+  border: 0;
+  border-top: 1px solid var(--rule);
+}
+
+img,
+svg {
+  max-width: 100%;
+  height: auto;
+}
+
+.prompt {
+  color: var(--accent);
+  font-family: var(--font-mono);
+}
+
+/* The Logo (src/components/Logo.astro). */
+
+.logo {
+  display: block;
+  width: min(100%, 26rem);
+  color: var(--text);
+}
+
+.logo-mark rect {
+  stroke: var(--mark-edge);
+}
+
+.logo .cursor {
+  stroke: var(--accent-on-mark);
+  animation: cursor-blink 1.1s steps(1, end) infinite;
+}
+
+@keyframes cursor-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logo .cursor {
+    animation: none;
+  }
+}
