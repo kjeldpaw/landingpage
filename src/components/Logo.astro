@@ -1,5 +1,48 @@
 ---
-// Placeholder: the SVG Logo (Mark + wordmark) replaces this.
+/**
+ * The Logo: the Mark (a terminal square with a `_` cursor) followed by the
+ * wordmark "Figgé Consulting" in Roboto Mono, redrawn from the Pixelmator
+ * original. The wordmark is live text in the page's self-hosted monospace and
+ * follows the theme's text colour; the cursor blinks (see global.css).
+ *
+ * The Mark on its own is `public/favicon.svg`; keep the two in step.
+ */
 ---
 
-<p>Figgé Consulting</p>
+<svg
+  class="logo"
+  role="img"
+  aria-label="Figgé Consulting"
+  viewBox="0 0 1040 116"
+  xmlns="http://www.w3.org/2000/svg"
+>
+  <title>Figgé Consulting</title>
+  <defs>
+    <linearGradient id="logo-mark-shade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4a4a4a" />
+      <stop offset="1" stop-color="#000" />
+    </linearGradient>
+  </defs>
+  <g class="logo-mark">
+    <rect
+      x="1"
+      y="1"
+      width="104"
+      height="112"
+      fill="url(#logo-mark-shade)"
+      stroke="#000"
+      stroke-width="2"></rect>
+    <path class="cursor" d="M20 83.5 L86 82" stroke="#fff" stroke-width="7" stroke-linecap="round"
+    ></path>
+  </g>
+  <text
+    x="116"
+    y="92"
+    fill="currentColor"
+    font-family="'Roboto Mono', ui-monospace, monospace"
+    font-size="96"
+    font-weight="500"
+    textLength="920"
+    lengthAdjust="spacingAndGlyphs">Figgé Consulting</text
+  >
+</svg>

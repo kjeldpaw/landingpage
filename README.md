@@ -1,27 +1,100 @@
-# Landingpage
+# figge.dk
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 8.0.4.
+The homepage of Figgé Consulting: one static English page (hero, About, CV,
+Open source, Contact) built with [Astro](https://astro.build) from data files in
+this repository. The build outputs plain HTML and CSS, with no client-side
+JavaScript, cookies, analytics or third-party requests. See
+[ADR 0001](docs/adr/0001-static-site-with-astro.md) for why, and
+[GLOSSARY.md](GLOSSARY.md) for the words used here (Position, Project,
+Intermediary, Availability, ...).
 
-## Development server
+## Run
 
-Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The app will automatically reload if you change any of the source files.
+Requires Node.js 22.12 or newer (CI uses Node 24).
 
-## Code scaffolding
-
-Run `ng generate component component-name` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module`.
+```sh
+npm ci          # install dependencies
+npm run dev     # dev server with live reload at http://localhost:4321
+```
 
 ## Build
 
-Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory. Use the `--prod` flag for a production build.
+```sh
+npm run build    # writes the static site to dist/
+npm run preview  # serves dist/ locally to check the production build
+```
 
-## Running unit tests
+## Test
 
-Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
+```sh
+npm test
+```
 
-## Running end-to-end tests
+Vitest runs the production build once and the tests read the generated HTML, as
+a visitor or crawler would see it. Some tests build the site again from fixture
+content to show that malformed data fails the build. Tests live in `test/`; the
+harness is `test/site.ts`. `test/deploy-workflow.test.ts` checks the deploy
+workflow's triggers, gate and secrets.
 
-Run `ng e2e` to execute the end-to-end tests via [Protractor](http://www.protractortest.org/).
+## Editing content
 
-## Further help
+All text on the page comes from data files, never from markup. Each kind of
+content is a *collection* made of two parts:
 
-To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI README](https://github.com/angular/angular-cli/blob/master/README.md).
+- `src/collections/<name>.ts`: the collection's schema (which fields exist,
+  which are required, their types). Collections are discovered automatically;
+  adding one means adding this file and its data folder, nothing else.
+- `src/content/<name>/`: the data, as YAML files that must match the schema.
+  For example, `src/content/profile/profile.yaml` holds the name and headline
+  shown in the hero.
+
+To change the page, edit the YAML under `src/content/` and run `npm test` (or
+`npm run build`). A missing or malformed field fails the build with a message
+naming the file and field, so broken data never reaches production.
+
+The CV follows LinkedIn ([linkedin.com/in/pawfk](https://www.linkedin.com/in/pawfk))
+for company, title and dates. If the site and LinkedIn disagree, update LinkedIn
+first, then the data file.
+
+The page layout lives in `src/pages/index.astro`, `src/sections/` (one file per
+section) and `src/layouts/`; you only need these to change how content looks.
+
+## Deploy
+
+`.github/workflows/deploy.yml` runs on every push to `master` and on every pull
+request:
+
+1. **Install, test and build** (`npm ci`, `npm test`, `npm run build`). This is
+   all that runs for pull requests.
+2. **Deploy to one.com**, only on a push to `master`, only if step 1 passed, and
+   only when the deploy switch is on. It mirrors `dist/` to the one.com web root
+   over SFTP with `lftp mirror --reverse --delete`: files on the server that are
+   not in the build are removed, so the web root matches the build exactly.
+   It transfers one file at a time, because one.com rate-limits rapid requests
+   (HTTP 429).
+
+### Deploy switch
+
+Deploy is off until the repository variable `DEPLOY_ENABLED` is set to `true`
+(GitHub: Settings → Secrets and variables → Actions → Variables). Any other
+value, or no variable, skips the deploy job; install, test and build still run.
+
+Before turning it on for the first time, archive the current live site from
+one.com outside this repository: the first deploy deletes everything in the web
+root that is not part of the build.
+
+### Required secrets
+
+Add these as repository secrets (Settings → Secrets and variables → Actions →
+Secrets). They are never committed; the workflow reads them only through
+`secrets.*`, and only in the deploy job.
+
+| Secret             | Value                                                         |
+| ------------------ | ------------------------------------------------------------- |
+| `SFTP_HOST`        | one.com SFTP host name, e.g. `ssh.example.one.com`            |
+| `SFTP_USER`        | SFTP user name                                                |
+| `SFTP_PASSWORD`    | SFTP password                                                 |
+| `SFTP_REMOTE_PATH` | Web root on the server to mirror into, e.g. `/www`            |
+
+The deploy job trusts the server's SSH host key as scanned at deploy time
+(`ssh-keyscan`).
