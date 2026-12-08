@@ -1,3 +1,36 @@
 ---
 // The timeline of Positions and their Projects, newest first.
+import { getCollection } from 'astro:content';
+
+/** Ongoing Positions sort as if they end after every finished one. */
+const ONGOING = '9999-12';
+
+const positions = (await getCollection('positions'))
+  .map((entry) => entry.data)
+  .sort(
+    (a, b) =>
+      b.start.localeCompare(a.start) || (b.end ?? ONGOING).localeCompare(a.end ?? ONGOING),
+  );
+
+const monthName = (month: string) =>
+  new Date(`${month}-01T00:00:00Z`).toLocaleString('en-GB', {
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
 ---
+
+<ol>
+  {
+    positions.map((position) => (
+      <li>
+        <h3>{position.company}</h3>
+        <p>
+          {position.title} ·{' '}
+          <time datetime={position.start}>{monthName(position.start)}</time> –{' '}
+          {position.end ? <time datetime={position.end}>{monthName(position.end)}</time> : 'present'}
+        </p>
+      </li>
+    ))
+  }
+</ol>
