@@ -1,8 +1,9 @@
 ---
 import { getCollection } from 'astro:content';
+import Tags from '../components/Tags.astro';
 import { compareNewestFirst, formatPeriod, isoPeriod } from '../lib/period';
 
-const repositories = (await getCollection('open-source')).sort((a, b) =>
+const openSource = (await getCollection('open-source')).sort((a, b) =>
   compareNewestFirst(a.data.since, b.data.since),
 );
 ---
@@ -10,22 +11,16 @@ const repositories = (await getCollection('open-source')).sort((a, b) =>
 <section aria-labelledby="open-source">
   <h2 id="open-source">Open source</h2>
   {
-    repositories.map(({ data }) => (
-      <article>
+    openSource.map(({ data }) => (
+      <article class="open-source">
         <h3>
           <a href={data.repository}>{data.name}</a>
         </h3>
-        <p>
+        <p class="meta">
           {data.role}, since <time datetime={isoPeriod(data.since)}>{formatPeriod(data.since)}</time>
         </p>
         <p>{data.description}</p>
-        {data.tags.length > 0 && (
-          <ul aria-label="Technologies">
-            {data.tags.map((tag) => (
-              <li>{tag}</li>
-            ))}
-          </ul>
-        )}
+        <Tags tags={data.tags} />
       </article>
     ))
   }

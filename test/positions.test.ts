@@ -64,7 +64,7 @@ describe('CV timeline', () => {
   it('shows a Project’s description and technology tags', async () => {
     const nextGen = (await positions())
       .flatMap((p) => p.querySelectorAll('h4'))
-      .find((h) => h.text.includes('NextGen provisioning platform'))!.parentNode;
+      .find((h) => h.text.includes('NextGen provisioning platform'))!.parentNode!;
 
     expect(nextGen.text).toContain('New provisioning platform for service providers.');
     expect(nextGen.querySelectorAll('li').map((tag) => tag.text.trim())).toEqual(
@@ -111,6 +111,22 @@ describe('CV timeline', () => {
     expect(earlier.every((p) => p.querySelectorAll('h4, ul, p').length === 0)).toBe(true);
     expect(tieto.text).toContain('Senior Software Developer');
     expect(tieto.querySelectorAll('time').map((t) => t.getAttribute('datetime'))).toEqual(['2006-06', '2011-07']);
+  });
+
+  it('shows years only on Earlier roles, e.g. "Developer · 1997 – 1999"', async () => {
+    const earlier = (await positions()).filter((p) => start(p)! < '2016');
+    const politiken = earlier.find((p) => p.text.includes('Politiken'))!;
+
+    expect(politiken.text.replace(/\s+/g, ' ')).toMatch(/Developer · 1997 – 1999$/);
+  });
+
+  it('gives every technology tag list on the CV an accessible name', async () => {
+    const cv = (await page()).querySelector('#cv')!.closest('section')!;
+    const nextGen = cv.querySelectorAll('h4').find((h) => h.text.includes('NextGen provisioning platform'))!.parentNode!;
+    const tagLists = nextGen.querySelectorAll('ul');
+
+    expect(tagLists.length).toBeGreaterThan(0);
+    expect(tagLists.map((list) => list.getAttribute('aria-label'))).toEqual(tagLists.map(() => 'Technologies'));
   });
 
   it('never shows Figgé Consulting as a Position', async () => {

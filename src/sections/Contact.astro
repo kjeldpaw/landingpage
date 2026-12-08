@@ -4,7 +4,7 @@ import { singleton } from '../lib/singleton';
 const { company, cvr, email, linkedin, github } = await singleton('contact');
 
 /** Show a profile URL without its scheme and `www.`, e.g. `linkedin.com/in/pawfk`. */
-const display = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
+const shortUrl = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
 ---
 
 <section aria-labelledby="contact">
@@ -17,9 +17,9 @@ const display = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace
       <dt>Email</dt>
       <dd><a href={`mailto:${email}`}>{email}</a></dd>
       <dt>LinkedIn</dt>
-      <dd><a href={linkedin}>{display(linkedin)}</a></dd>
+      <dd><a href={linkedin}>{shortUrl(linkedin)}</a></dd>
       <dt>GitHub</dt>
-      <dd><a href={github}>{display(github)}</a></dd>
+      <dd><a href={github}>{shortUrl(github)}</a></dd>
     </dl>
   </address>
 </section>
