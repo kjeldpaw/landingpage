@@ -1,0 +1,14 @@
+---
+import { getEntry } from 'astro:content';
+import Logo from '../components/Logo.astro';
+
+const profile = await getEntry('profile', 'profile');
+if (!profile) throw new Error('Missing Profile: src/content/profile/profile.yaml');
+const { name, headline } = profile.data;
+---
+
+<header>
+  <Logo />
+  <h1>{name}</h1>
+  <p>{headline}</p>
+</header>
