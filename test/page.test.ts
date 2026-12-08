@@ -12,4 +12,16 @@ describe('home page', () => {
 
     expect(landmarks).toEqual(['Paw Figgé Kjeldgaard', 'About', 'CV', 'Open source', 'Contact']);
   });
+
+  it('is in English', async () => {
+    expect((await page()).querySelector('html')?.getAttribute('lang')).toBe('en');
+  });
+
+  it('has exactly one h1', async () => {
+    expect((await page()).querySelectorAll('h1')).toHaveLength(1);
+  });
+
+  it('ships no JavaScript', async () => {
+    expect((await page()).querySelectorAll('script')).toHaveLength(0);
+  });
 });
