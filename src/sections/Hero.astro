@@ -4,11 +4,12 @@ import Logo from '../components/Logo.astro';
 
 const profile = await getEntry('profile', 'profile');
 if (!profile) throw new Error('Missing Profile: src/content/profile/profile.yaml');
-const { name, headline } = profile.data;
+const { name, headline, availability } = profile.data;
 ---
 
 <header>
   <Logo />
   <h1>{name}</h1>
   <p>{headline}</p>
+  {availability && <p><code><span class="prompt">$</span> available --from {availability}</code></p>}
 </header>

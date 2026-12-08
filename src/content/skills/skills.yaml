@@ -1,0 +1,37 @@
+groups:
+  - name: Platform
+    skills:
+      - Kubernetes
+      - Red Hat OpenShift
+      - Terraform
+      - Ansible
+      - Linux
+      - Keycloak
+      - Jenkins
+      - Docker
+      - Microsoft Azure
+  - name: Languages & frameworks
+    skills:
+      - Java
+      - Quarkus
+      - Spring Boot
+      - Hibernate / JPA
+      - Scala
+      - Go
+      - Python
+      - SQL (MySQL)
+      - Elasticsearch
+  - name: Integration
+    skills:
+      - Apache Camel
+      - Kafka
+      - NATS JetStream
+      - SmallRye Reactive Messaging
+      - ActiveMQ
+      - Red Hat Fuse
+      - Web services
+  - name: AI tooling
+    skills:
+      - Claude (Claude Code)
+      - GitHub Copilot
+      - ChatGPT

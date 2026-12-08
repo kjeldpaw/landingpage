@@ -11,7 +11,10 @@ describe('hero', () => {
 
   it('reads the name and headline from the Profile data', async () => {
     const site = await buildSite({
-      'profile/profile.yaml': 'name: Ada Lovelace\nheadline: Analytical Engine Programmer\n',
+      'profile/profile.yaml':
+        'name: Ada Lovelace\nheadline: Analytical Engine Programmer\n' +
+        'portrait:\n  src: ./portrait.jpg\n  alt: Ada Lovelace\n' +
+        'about:\n  - Notes on the Analytical Engine.\n',
     });
     expect(site.ok, site.output).toBe(true);
 
