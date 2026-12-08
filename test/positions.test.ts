@@ -32,6 +32,23 @@ describe('CV timeline', () => {
     expect(withIntermediary[0].querySelectorAll('time').at(1)?.getAttribute('datetime')).toBe('2024-12');
   });
 
+  it('never shows Figgé Consulting as a Position', async () => {
+    const companies = (await positions()).map((p) => p.querySelector('h3')?.text ?? p.text);
+
+    expect(companies.length).toBeGreaterThan(0);
+    expect(companies.filter((c) => /Figg[éeè] Consulting/i.test(c))).toEqual([]);
+  });
+
+  it('fails the build when Figgé Consulting is added as a Position', async () => {
+    const site = await buildSite({
+      'positions/2019-08-figge-consulting.yaml':
+        'company: Figgé Consulting\ntitle: Freelance Consultant\nstart: "2019-08"\n',
+    });
+
+    expect(site.ok).toBe(false);
+    expect(site.output).toMatch(/Figgé Consulting is never a Position/);
+  });
+
   it('fails the build when a Position has no start date', async () => {
     const site = await buildSite({
       'positions/2025-01-jysk.yaml': 'company: JYSK\ntitle: Senior Java Developer\nend: "2026-01"\n',
