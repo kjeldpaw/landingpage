@@ -14,11 +14,6 @@ export const schema = ({ image }: SchemaContext) =>
     availability: month.nullish(),
     /** About: short paragraphs of plain text, in order. */
     about: z.array(z.string().min(1)).min(1),
-    /**
-     * Set while the About text is a draft awaiting Paw's approval. Not
-     * rendered; the cutover (#40) removes it once Paw has approved the text.
-     */
-    aboutPendingReview: z.boolean().optional(),
     /** The Portrait: a photo next to the YAML file, optimised at build time. */
     portrait: z.object({
       src: image(),

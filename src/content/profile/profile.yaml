@@ -3,10 +3,6 @@ headline: Lead Developer & Platform Engineer
 # Availability: the month (YYYY-MM) Paw can take a new freelance Position.
 # Leave it empty to hide the line in the hero.
 availability: "2027-07"
-# DRAFT, PENDING PAW'S REVIEW: the About text below is a draft written from
-# the Darize CV summary. Paw must approve it before cutover; the cutover
-# ticket (#40) removes `aboutPendingReview` and this comment.
-aboutPendingReview: true
 about:
   - >-
     I'm a developer and platform engineer with more than 25 years' experience
