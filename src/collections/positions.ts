@@ -2,15 +2,13 @@ import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { contentDir } from '../lib/content-dir';
+import { compareNewestFirst, month } from '../lib/period';
 
 /**
  * Positions: the rows of the CV timeline, one YAML file per Position in
  * `src/content/positions/`. LinkedIn decides company, title and dates; see
  * GLOSSARY.md and ADR 0001. Figgé Consulting is never a Position.
  */
-
-/** A month, written `YYYY-MM` (quote it in YAML: `start: '2019-08'`). */
-const month = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, 'Expected a month as YYYY-MM');
 
 /** Agencies a freelance Position can be contracted through. Add new ones here. */
 const intermediary = z.enum(['7N']);
@@ -48,5 +46,8 @@ export default defineCollection({
       tags: z.array(z.string().min(1)).default([]),
       projects: z.array(project).default([]),
     })
-    .refine((p) => !p.end || p.end >= p.start, { message: 'A Position cannot end before it starts', path: ['end'] }),
+    .refine((p) => !p.end || compareNewestFirst(p.start, p.end) >= 0, {
+      message: 'A Position cannot end before it starts',
+      path: ['end'],
+    }),
 });

@@ -5,7 +5,7 @@ import { contentDir } from '../lib/content-dir';
 
 /**
  * Contact: how to reach Figgé Consulting, shown in the Contact section.
- * One entry, `src/content/contact/contact.yaml`, read with `getEntry('contact', 'contact')`.
+ * One entry, `src/content/contact/contact.yaml`, read with `singleton('contact')`.
  * Deliberately has no field for a street address or Facebook: neither belongs on the site.
  */
 export default defineCollection({

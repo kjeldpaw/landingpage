@@ -5,7 +5,7 @@ import { contentDir } from '../lib/content-dir';
 
 /**
  * Skills: one entry, `src/content/skills/skills.yaml`, read with
- * `getEntry('skills', 'skills')`. Groups and the skills in each render in file
+ * `singleton('skills')`. Groups and the skills in each render in file
  * order. Skills are plain names: no years or levels.
  */
 export default defineCollection({

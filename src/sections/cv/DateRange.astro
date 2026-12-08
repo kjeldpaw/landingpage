@@ -1,0 +1,10 @@
+---
+// A Span of months, e.g. "Aug 2019 – Dec 2024", or "Feb 2026 – present" when there is no end.
+import { formatPeriod, isoPeriod, type Span } from '../../lib/period';
+
+type Props = Span;
+
+const { start, end } = Astro.props;
+---
+
+<time datetime={isoPeriod(start)}>{formatPeriod(start)}</time> – {end ? <time datetime={isoPeriod(end)}>{formatPeriod(end)}</time> : 'present'}
