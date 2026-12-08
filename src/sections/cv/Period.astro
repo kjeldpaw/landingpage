@@ -1,5 +1,7 @@
 ---
 // A span of months, e.g. "Aug 2019 – Dec 2024", or "Feb 2026 – present" when there is no end.
+import { formatPeriod } from '../../lib/period';
+
 interface Props {
   /** YYYY-MM */
   start: string;
@@ -9,12 +11,10 @@ interface Props {
 
 const { start, end } = Astro.props;
 
-const monthName = (month: string) =>
-  new Date(`${month}-01T00:00:00Z`).toLocaleString('en-US', {
-    month: 'short',
-    year: 'numeric',
-    timeZone: 'UTC',
-  });
+const monthName = (month: string) => {
+  const [year, m] = month.split('-').map(Number);
+  return formatPeriod({ year, month: m });
+};
 ---
 
 <time datetime={start}>{monthName(start)}</time> – {end ? <time datetime={end}>{monthName(end)}</time> : 'present'}
