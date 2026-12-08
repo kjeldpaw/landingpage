@@ -12,5 +12,10 @@ export default defineCollection({
   schema: z.object({
     name: z.string().min(1),
     headline: z.string().min(1),
+    /** Availability: a month, `YYYY-MM`. Empty or absent hides the line. */
+    availability: z
+      .string()
+      .regex(/^\d{4}-(0[1-9]|1[0-2])$/, 'availability must be a month, YYYY-MM')
+      .nullish(),
   }),
 });

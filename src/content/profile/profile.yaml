@@ -1,2 +1,5 @@
 name: Paw Figgé Kjeldgaard
 headline: Lead Developer & Platform Engineer
+# Availability: the month (YYYY-MM) Paw can take a new freelance Position.
+# Leave it empty to hide the line in the hero.
+availability: "2027-07"
