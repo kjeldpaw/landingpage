@@ -32,6 +32,46 @@ describe('CV timeline', () => {
     expect(withIntermediary[0].querySelectorAll('time').at(1)?.getAttribute('datetime')).toBe('2024-12');
   });
 
+  it('shows the Projects of Positions from 2016 onward, by descriptive name', async () => {
+    const projectNames = (await positions())
+      .filter((p) => start(p)! >= '2016')
+      .map((p) => [p.querySelector('h3')!.text.trim(), p.querySelectorAll('h4').map((h) => h.text.trim())]);
+
+    expect(projectNames).toEqual([
+      ['Norlys', []],
+      ['JYSK', ['Payment services', 'Order management service']],
+      ['Lund&Bendsen A/S', ['Coupa–Microsoft Dynamics integration for ISS']],
+      ['Norlys', ['NextGen provisioning platform']],
+      ['SOS International', ['Integration platform on Red Hat OpenShift']],
+      [
+        'Miracle A/S',
+        [
+          'Roadside-assistance integrations on OpenShift (SOS International)',
+          'Digital asset manager and leaflet application for Salling Group',
+        ],
+      ],
+      ['Systematic', ['Library data migration to Cicero']],
+    ]);
+  });
+
+  it('shows a Project’s description and technology tags', async () => {
+    const nextGen = (await positions())
+      .flatMap((p) => p.querySelectorAll('h4'))
+      .find((h) => h.text.includes('NextGen provisioning platform'))!.parentNode;
+
+    expect(nextGen.text).toContain('New provisioning platform for service providers.');
+    expect(nextGen.querySelectorAll('li').map((tag) => tag.text.trim())).toEqual(
+      expect.arrayContaining(['Java', 'Quarkus', 'Spring Boot', 'OpenShift']),
+    );
+  });
+
+  it('shows the summary of a recent Position without Projects', async () => {
+    const [current] = await positions();
+
+    expect(current.text).toContain('Platform Engineer');
+    expect(current.text).toContain('Red Hat OpenShift container platform');
+  });
+
   it('never shows Figgé Consulting as a Position', async () => {
     const companies = (await positions()).map((p) => p.querySelector('h3')?.text ?? p.text);
 

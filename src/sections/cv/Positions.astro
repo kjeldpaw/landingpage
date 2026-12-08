@@ -1,6 +1,7 @@
 ---
 // The timeline of Positions and their Projects, newest first.
 import { getCollection } from 'astro:content';
+import Period from './Period.astro';
 
 /** Ongoing Positions sort as if they end after every finished one. */
 const ONGOING = '9999-12';
@@ -12,12 +13,12 @@ const positions = (await getCollection('positions'))
       b.start.localeCompare(a.start) || (b.end ?? ONGOING).localeCompare(a.end ?? ONGOING),
   );
 
-const monthName = (month: string) =>
-  new Date(`${month}-01T00:00:00Z`).toLocaleString('en-GB', {
-    month: 'short',
-    year: 'numeric',
-    timeZone: 'UTC',
-  });
+const labels = (position: (typeof positions)[number]) =>
+  [
+    position.freelance && 'freelance',
+    position.partTime && 'part-time',
+    position.intermediary && `via ${position.intermediary}`,
+  ].filter(Boolean);
 ---
 
 <ol>
@@ -27,17 +28,37 @@ const monthName = (month: string) =>
         <h3>{position.company}</h3>
         <p>
           {position.title}
-          {[
-            position.freelance && 'freelance',
-            position.partTime && 'part-time',
-            position.intermediary && `via ${position.intermediary}`,
-          ]
-            .filter(Boolean)
-            .map((label) => ` · ${label}`)}
+          {labels(position).map((label) => ` · ${label}`)}
           {' · '}
-          <time datetime={position.start}>{monthName(position.start)}</time> –{' '}
-          {position.end ? <time datetime={position.end}>{monthName(position.end)}</time> : 'present'}
+          <Period start={position.start} end={position.end} />
         </p>
+        {position.summary && <p>{position.summary}</p>}
+        {position.tags.length > 0 && (
+          <ul>
+            {position.tags.map((tag) => (
+              <li>{tag}</li>
+            ))}
+          </ul>
+        )}
+        {position.projects.length > 0 && (
+          <ul>
+            {position.projects.map((project) => (
+              <li>
+                <h4>{project.name}</h4>
+                <p>
+                  {project.role && `${project.role} · `}
+                  <Period start={project.start} end={project.end} />
+                </p>
+                <p>{project.description}</p>
+                <ul>
+                  {project.tags.map((tag) => (
+                    <li>{tag}</li>
+                  ))}
+                </ul>
+              </li>
+            ))}
+          </ul>
+        )}
       </li>
     ))
   }
