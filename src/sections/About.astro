@@ -1,3 +1,15 @@
+---
+import { getEntry } from 'astro:content';
+import { Image } from 'astro:assets';
+
+const profile = await getEntry('profile', 'profile');
+if (!profile) throw new Error('Missing Profile: src/content/profile/profile.yaml');
+const { portrait, about } = profile.data;
+// The source photo is 500×500, so 240 CSS px stays sharp at 2× density.
+---
+
 <section aria-labelledby="about">
   <h2 id="about">About</h2>
+  <Image src={portrait.src} alt={portrait.alt} width={240} densities={[1, 2]} format="webp" />
+  {about.map((paragraph) => <p>{paragraph}</p>)}
 </section>
