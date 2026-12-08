@@ -22,4 +22,39 @@ describe('CV timeline', () => {
     expect(starts.at(-1)).toBe('1997-08');
     expect(starts).toEqual([...starts].sort().reverse());
   });
+
+  it('fails the build when a Position has no start date', async () => {
+    const site = await buildSite({
+      'positions/2025-01-jysk.yaml': 'company: JYSK\ntitle: Senior Java Developer\nend: "2026-01"\n',
+    });
+
+    expect(site.ok).toBe(false);
+    expect(site.output).toMatch(/start: Required/);
+  });
+
+  it('fails the build when a Project has no description', async () => {
+    const site = await buildSite({
+      'positions/2025-01-jysk.yaml': [
+        'company: JYSK',
+        'title: Senior Java Developer',
+        'start: "2025-01"',
+        'projects:',
+        '  - name: Payment services',
+        '    start: "2025-11"',
+      ].join('\n'),
+    });
+
+    expect(site.ok).toBe(false);
+    expect(site.output).toMatch(/description: Required/);
+  });
+
+  it('fails the build on an unknown Intermediary', async () => {
+    const site = await buildSite({
+      'positions/2025-01-jysk.yaml':
+        'company: JYSK\ntitle: Senior Java Developer\nstart: "2025-01"\nintermediary: Acme Staffing\n',
+    });
+
+    expect(site.ok).toBe(false);
+    expect(site.output).toMatch(/intermediary/);
+  });
 });
