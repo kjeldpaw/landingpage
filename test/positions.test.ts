@@ -120,6 +120,13 @@ describe('CV timeline', () => {
     expect(politiken.text.replace(/\s+/g, ' ')).toMatch(/Developer · 1997 – 1999$/);
   });
 
+  it('shows a single year on an Earlier role that starts and ends in the same year, e.g. "Consultant · 2001"', async () => {
+    const earlier = (await positions()).filter((p) => start(p)! < '2016');
+    const cmg = earlier.find((p) => p.text.includes('CMG'))!;
+
+    expect(cmg.text.replace(/\s+/g, ' ').trim()).toMatch(/Consultant · 2001$/);
+  });
+
   it('gives every technology tag list on the CV an accessible name', async () => {
     const cv = (await page()).querySelector('#cv')!.closest('section')!;
     const nextGen = cv.querySelectorAll('h4').find((h) => h.text.includes('NextGen provisioning platform'))!.parentNode!;
