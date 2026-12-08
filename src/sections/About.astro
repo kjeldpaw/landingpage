@@ -1,0 +1,24 @@
+---
+import { Image } from 'astro:assets';
+import { singleton } from '../lib/singleton';
+
+const { portrait, about } = await singleton('profile');
+// The source photo is 500×500, so 240 CSS px stays sharp at 2× density.
+---
+
+<section aria-labelledby="about">
+  <h2 id="about">About</h2>
+  <div class="about">
+    <Image
+      class="portrait"
+      src={portrait.src}
+      alt={portrait.alt}
+      width={240}
+      densities={[1, 2]}
+      format="webp"
+    />
+    <div>
+      {about.map((paragraph) => <p>{paragraph}</p>)}
+    </div>
+  </div>
+</section>

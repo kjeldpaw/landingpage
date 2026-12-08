@@ -1,0 +1,11 @@
+company: Norlys
+title: Platform Engineer
+start: '2026-02'
+freelance: true
+summary: >-
+  Operating and developing the Red Hat OpenShift container platform in Norlys'
+  VAS (Value-Added Services) domain: cluster operations and upgrades, deep
+  Kubernetes troubleshooting, performance and scaling, platform security,
+  monitoring, recovery and access management, plus automation and DevOps
+  workflows.
+tags: [OpenShift, Kubernetes, Terraform, Linux, Keycloak, Claude, GitHub Copilot]

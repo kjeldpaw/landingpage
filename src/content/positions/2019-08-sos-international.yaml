@@ -1,0 +1,16 @@
+company: SOS International
+title: Senior Java Consultant
+start: '2019-08'
+end: '2019-12'
+freelance: true
+projects:
+  - name: Integration platform on Red Hat OpenShift
+    role: Developer & Coach
+    start: '2019-08'
+    end: '2019-12'
+    description: >-
+      Helped SOS International adopt its new Red Hat OpenShift platform:
+      developed integrations and microservices for roadside assistance with
+      Red Hat JBoss Fuse on OpenShift, and taught SOS developers to use Red Hat
+      middleware on OpenShift.
+    tags: [Java, Apache Camel, Red Hat Fuse, Spring Boot, ActiveMQ, MongoDB, Node.js, Keycloak, OpenShift, Maven, Git]

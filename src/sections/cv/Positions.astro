@@ -1,0 +1,62 @@
+---
+// The timeline of Positions and their Projects, newest first.
+import { getCollection } from 'astro:content';
+import Tags from '../../components/Tags.astro';
+import { compareSpansNewestFirst } from '../../lib/period';
+import DateRange from './DateRange.astro';
+import PositionLine from './PositionLine.astro';
+
+const positions = (await getCollection('positions'))
+  .map((entry) => entry.data)
+  .sort(compareSpansNewestFirst);
+
+/** Positions that start before this year are Earlier roles: one line each, folded. */
+const EARLIER_BEFORE = 2016;
+const recent = positions.filter((position) => position.start.year >= EARLIER_BEFORE);
+const earlier = positions.filter((position) => position.start.year < EARLIER_BEFORE);
+---
+
+<ol class="timeline">
+  {
+    recent.map((position) => (
+      <li class="position">
+        <h3>{position.company}</h3>
+        <p class="meta">
+          <PositionLine position={position} />
+        </p>
+        {position.summary && <p>{position.summary}</p>}
+        <Tags tags={position.tags} />
+        {position.projects.length > 0 && (
+          <ul class="projects">
+            {position.projects.map((project) => (
+              <li class="project">
+                <h4>{project.name}</h4>
+                <p class="meta">
+                  {project.role && `${project.role} · `}
+                  <DateRange start={project.start} end={project.end} />
+                </p>
+                <p>{project.description}</p>
+                <Tags tags={project.tags} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </li>
+    ))
+  }
+</ol>
+
+{
+  earlier.length > 0 && (
+    <details class="earlier">
+      <summary>Earlier roles</summary>
+      <ol>
+        {earlier.map((position) => (
+          <li>
+            <strong>{position.company}</strong> · <PositionLine position={position} years />
+          </li>
+        ))}
+      </ol>
+    </details>
+  )
+}

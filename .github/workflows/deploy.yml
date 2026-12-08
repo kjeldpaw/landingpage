@@ -1,0 +1,86 @@
+name: Build and deploy
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Install, test and build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: site
+          path: dist/
+          if-no-files-found: error
+
+  deploy:
+    name: Deploy to one.com
+    needs: build
+    # Off until cutover: set the repository variable DEPLOY_ENABLED to "true".
+    if: >-
+      github.event_name == 'push'
+      && github.ref == 'refs/heads/master'
+      && vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: deploy-one-com
+      cancel-in-progress: false
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: site
+          path: dist/
+      - name: Install lftp
+        run: sudo apt-get update && sudo apt-get install -y lftp
+      - name: Trust the SFTP host key
+        env:
+          SFTP_HOST: ${{ secrets.SFTP_HOST }}
+        run: |
+          mkdir -p ~/.ssh
+          ssh-keyscan -H "$SFTP_HOST" >> ~/.ssh/known_hosts
+      # Optional: with SFTP_PRIVATE_KEY set, log in with the key instead of the password.
+      # printf is a shell builtin, so the key never appears on a command line.
+      - name: Install the SFTP private key
+        env:
+          SFTP_PRIVATE_KEY: ${{ secrets.SFTP_PRIVATE_KEY }}
+        run: |
+          if [ -n "$SFTP_PRIVATE_KEY" ]; then
+            install -m 600 /dev/null ~/.ssh/sftp_key
+            printf '%s\n' "$SFTP_PRIVATE_KEY" > ~/.ssh/sftp_key
+          fi
+      - name: Mirror the build to the web root
+        env:
+          SFTP_HOST: ${{ secrets.SFTP_HOST }}
+          SFTP_USER: ${{ secrets.SFTP_USER }}
+          LFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
+          SFTP_REMOTE_PATH: ${{ secrets.SFTP_REMOTE_PATH }}
+        # one.com rate-limits rapid requests (HTTP 429): keep parallelism low.
+        run: |
+          if [ -f ~/.ssh/sftp_key ]; then
+            # Key login. The trailing comma gives an empty password, so lftp never prompts.
+            login="set sftp:connect-program 'ssh -a -x -i $HOME/.ssh/sftp_key';
+              open -u \"$SFTP_USER,\" \"sftp://$SFTP_HOST\""
+          else
+            # Password login: lftp reads it from the environment.
+            login="open --env-password -u \"$SFTP_USER\" \"sftp://$SFTP_HOST\""
+          fi
+          lftp -c "
+            set net:max-retries 3;
+            set net:reconnect-interval-base 10;
+            $login;
+            mirror --reverse --delete --verbose --parallel=1 dist/ \"$SFTP_REMOTE_PATH\"
+          "

@@ -1,0 +1,22 @@
+---
+import Base from '../layouts/Base.astro';
+import Hero from '../sections/Hero.astro';
+import About from '../sections/About.astro';
+import Cv from '../sections/Cv.astro';
+import OpenSource from '../sections/OpenSource.astro';
+import Contact from '../sections/Contact.astro';
+import { singleton } from '../lib/singleton';
+
+const { name, headline } = await singleton('profile');
+const { company } = await singleton('contact');
+---
+
+<Base title={`${name}: ${headline}`} description={`${name}, ${headline}. ${company}.`}>
+  <Hero />
+  <main>
+    <About />
+    <Cv />
+    <OpenSource />
+    <Contact />
+  </main>
+</Base>

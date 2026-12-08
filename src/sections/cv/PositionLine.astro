@@ -1,0 +1,25 @@
+---
+// A Position's title, employment terms and dates, as one run of text:
+// "Consultant · freelance · via 7N · Aug 2019 – Dec 2024".
+import type { CollectionEntry } from 'astro:content';
+import DateRange from './DateRange.astro';
+
+interface Props {
+  /** Show years only, as Earlier roles do. */
+  years?: boolean;
+  position: CollectionEntry<'positions'>['data'];
+}
+
+const { position, years = false } = Astro.props;
+
+const employmentTerms = [
+  position.freelance && 'freelance',
+  position.partTime && 'part-time',
+  position.intermediary && `via ${position.intermediary}`,
+].filter(Boolean);
+---
+
+{position.title}
+{employmentTerms.map((term) => ` · ${term}`)}
+{' · '}
+<DateRange start={position.start} end={position.end} years={years} />

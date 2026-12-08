@@ -1,0 +1,14 @@
+---
+import Logo from '../components/Logo.astro';
+import { isoPeriod } from '../lib/period';
+import { singleton } from '../lib/singleton';
+
+const { name, headline, availability } = await singleton('profile');
+---
+
+<header class="hero">
+  <Logo />
+  <h1>{name}</h1>
+  <p class="headline">{headline}</p>
+  {availability && <p class="availability"><code><span class="prompt">$</span> available --from {isoPeriod(availability)}</code></p>}
+</header>

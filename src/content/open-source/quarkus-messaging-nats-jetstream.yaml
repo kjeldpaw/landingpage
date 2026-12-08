@@ -1,0 +1,9 @@
+name: Quarkus Messaging NATS JetStream
+role: Lead Developer and owner
+since: 2024-01
+description: >-
+  A Quarkus extension that integrates NATS JetStream with SmallRye Reactive
+  Messaging, allowing Quarkus applications to use NATS JetStream for message
+  streaming in both JVM and Native modes.
+repository: https://github.com/quarkiverse/quarkus-reactive-messaging-nats-jetstream
+tags: [Quarkus, NATS JetStream, SmallRye Reactive Messaging, Java]

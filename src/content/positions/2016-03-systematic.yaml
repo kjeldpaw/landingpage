@@ -1,0 +1,14 @@
+company: Systematic
+title: Senior Systems Engineer
+start: '2016-03'
+end: '2016-12'
+summary: Employed as lead developer.
+projects:
+  - name: Library data migration to Cicero
+    role: Lead developer
+    start: '2016-03'
+    end: '2016-12'
+    description: >-
+      Migrating data from existing library systems to the Cicero library system
+      developed by Systematic, using a proprietary migration platform.
+    tags: [Java EE, Hibernate, SQL Server, Oracle, Maven, TeamCity, Git]

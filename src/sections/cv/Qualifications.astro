@@ -1,0 +1,60 @@
+---
+// Education, certifications and skill groups.
+import { getCollection } from 'astro:content';
+import { compareNewestFirst, compareSpansNewestFirst, formatPeriod, hasPassed, isoPeriod } from '../../lib/period';
+import Tags from '../../components/Tags.astro';
+import { singleton } from '../../lib/singleton';
+
+const education = (await getCollection('education'))
+  .map((entry) => entry.data)
+  .sort(compareSpansNewestFirst);
+
+// Expiry is checked against the build time, so a rebuild drops a lapsed certification.
+const builtAt = new Date();
+const certifications = (await getCollection('certifications'))
+  .map((entry) => entry.data)
+  .filter((c) => !c.expires || !hasPassed(c.expires, builtAt))
+  .sort((a, b) => compareNewestFirst(a.issued, b.issued) || a.name.localeCompare(b.name));
+
+const skills = await singleton('skills');
+---
+
+<section class="qualification" aria-labelledby="education">
+  <h3 id="education">Education</h3>
+  <ul class="entries">
+    {
+      education.map(({ degree, institution, start, end }) => (
+        <li>
+          <strong>{degree}</strong>, {institution},{' '}
+          <time datetime={isoPeriod(start)}>{formatPeriod(start)}</time>–<time datetime={isoPeriod(end)}>{formatPeriod(end)}</time>
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<section class="qualification" aria-labelledby="certifications">
+  <h3 id="certifications">Certifications and courses</h3>
+  <ul class="entries">
+    {
+      certifications.map(({ name, issuer, issued, expires }) => (
+        <li>
+          <strong>{name}</strong>, {issuer}, {formatPeriod(issued)}
+          {expires && <> (valid until {formatPeriod(expires)})</>}
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<section class="qualification" aria-labelledby="skills">
+  <h3 id="skills">Skills</h3>
+  {
+    skills.groups.map(({ name, skills }) => (
+      <div class="skill-group">
+        <h4>{name}</h4>
+        <Tags tags={skills} label={name} />
+      </div>
+    ))
+  }
+</section>

@@ -1,0 +1,47 @@
+import { z } from 'astro/zod';
+import { compareNewestFirst, month } from '../lib/period';
+
+/**
+ * Positions: the rows of the CV timeline, one YAML file per Position in
+ * `src/content/positions/`. LinkedIn decides company, title and dates; see
+ * GLOSSARY.md and ADR 0001. Figgé Consulting is never a Position.
+ */
+
+/** Agencies a freelance Position can be contracted through. Add new ones here. */
+const intermediary = z.enum(['7N']);
+
+const project = z.object({
+  /** A descriptive name, never an internal codename. */
+  name: z.string().min(1),
+  role: z.string().min(1).optional(),
+  start: month,
+  /** Omitted while the Project is ongoing. */
+  end: month.optional(),
+  description: z.string().min(1),
+  tags: z.array(z.string().min(1)).default([]),
+});
+
+export const schema = z
+  .object({
+    company: z
+      .string()
+      .min(1)
+      .refine((name) => !/^Figg[éeè] Consulting/i.test(name), {
+        message: 'Figgé Consulting is never a Position',
+      }),
+    title: z.string().min(1),
+    start: month,
+    /** Omitted while the Position is ongoing. */
+    end: month.optional(),
+    location: z.string().min(1).optional(),
+    intermediary: intermediary.optional(),
+    freelance: z.boolean().default(false),
+    partTime: z.boolean().default(false),
+    summary: z.string().min(1).optional(),
+    tags: z.array(z.string().min(1)).default([]),
+    projects: z.array(project).default([]),
+  })
+  .refine((p) => !p.end || compareNewestFirst(p.start, p.end) >= 0, {
+    message: 'A Position cannot end before it starts',
+    path: ['end'],
+  });
