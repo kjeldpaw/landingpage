@@ -72,6 +72,40 @@ describe('CV timeline', () => {
     expect(current.text).toContain('Red Hat OpenShift container platform');
   });
 
+  it('folds Earlier roles (before 2016) into one closed disclosure element', async () => {
+    const all = await positions();
+    const earlier = all.filter((p) => start(p)! < '2016');
+    const recent = all.filter((p) => start(p)! >= '2016');
+
+    expect(earlier.map((p) => p.querySelector('h3')?.text.trim() ?? p.text)).toEqual([
+      expect.stringContaining('Miracle A/S'),
+      expect.stringContaining('Tieto'),
+      expect.stringContaining('Cyber Com Consulting A/S'),
+      expect.stringContaining('Zellsoft A/S'),
+      expect.stringContaining('CMG A/S'),
+      expect.stringContaining('Itera Denmark / 3Enigheden Net Solutions ApS'),
+      expect.stringContaining('Politiken A/S'),
+    ]);
+
+    const disclosures = new Set(earlier.map((p) => p.closest('details')));
+    expect(disclosures.size).toBe(1);
+    const [disclosure] = disclosures;
+    expect(disclosure).not.toBeNull();
+    expect(disclosure!.hasAttribute('open')).toBe(false);
+    expect(disclosure!.querySelector('summary')?.text).toContain('Earlier roles');
+
+    expect(recent.every((p) => p.closest('details') === null)).toBe(true);
+  });
+
+  it('shows Earlier roles as one-line entries without Projects', async () => {
+    const earlier = (await positions()).filter((p) => start(p)! < '2016');
+    const tieto = earlier.find((p) => p.text.includes('Tieto'))!;
+
+    expect(earlier.every((p) => p.querySelectorAll('h4, ul, p').length === 0)).toBe(true);
+    expect(tieto.text).toContain('Senior Software Developer');
+    expect(tieto.querySelectorAll('time').map((t) => t.getAttribute('datetime'))).toEqual(['2006-06', '2011-07']);
+  });
+
   it('never shows Figgé Consulting as a Position', async () => {
     const companies = (await positions()).map((p) => p.querySelector('h3')?.text ?? p.text);
 

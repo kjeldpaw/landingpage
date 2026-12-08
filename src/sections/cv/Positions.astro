@@ -13,7 +13,12 @@ const positions = (await getCollection('positions'))
       b.start.localeCompare(a.start) || (b.end ?? ONGOING).localeCompare(a.end ?? ONGOING),
   );
 
-const labels = (position: (typeof positions)[number]) =>
+/** Positions that start before this month are Earlier roles: one line each, folded. */
+const EARLIER_BEFORE = '2016-01';
+const recent = positions.filter((position) => position.start >= EARLIER_BEFORE);
+const earlier = positions.filter((position) => position.start < EARLIER_BEFORE);
+
+const labels =(position: (typeof positions)[number]) =>
   [
     position.freelance && 'freelance',
     position.partTime && 'part-time',
@@ -23,7 +28,7 @@ const labels = (position: (typeof positions)[number]) =>
 
 <ol>
   {
-    positions.map((position) => (
+    recent.map((position) => (
       <li>
         <h3>{position.company}</h3>
         <p>
@@ -63,3 +68,21 @@ const labels = (position: (typeof positions)[number]) =>
     ))
   }
 </ol>
+
+{
+  earlier.length > 0 && (
+    <details>
+      <summary>Earlier roles</summary>
+      <ol>
+        {earlier.map((position) => (
+          <li>
+            <strong>{position.company}</strong> · {position.title}
+            {labels(position).map((label) => ` · ${label}`)}
+            {' · '}
+            <Period start={position.start} end={position.end} />
+          </li>
+        ))}
+      </ol>
+    </details>
+  )
+}
