@@ -1,7 +1,4 @@
-import { defineCollection } from 'astro:content';
-import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
-import { contentDir } from '../lib/content-dir';
 import { compareNewestFirst, month } from '../lib/period';
 
 /**
@@ -24,30 +21,27 @@ const project = z.object({
   tags: z.array(z.string().min(1)).default([]),
 });
 
-export default defineCollection({
-  loader: glob({ pattern: '*.yaml', base: contentDir('positions') }),
-  schema: z
-    .object({
-      company: z
-        .string()
-        .min(1)
-        .refine((name) => !/^Figg[éeè] Consulting/i.test(name), {
-          message: 'Figgé Consulting is never a Position',
-        }),
-      title: z.string().min(1),
-      start: month,
-      /** Omitted while the Position is ongoing. */
-      end: month.optional(),
-      location: z.string().min(1).optional(),
-      intermediary: intermediary.optional(),
-      freelance: z.boolean().default(false),
-      partTime: z.boolean().default(false),
-      summary: z.string().min(1).optional(),
-      tags: z.array(z.string().min(1)).default([]),
-      projects: z.array(project).default([]),
-    })
-    .refine((p) => !p.end || compareNewestFirst(p.start, p.end) >= 0, {
-      message: 'A Position cannot end before it starts',
-      path: ['end'],
-    }),
-});
+export const schema = z
+  .object({
+    company: z
+      .string()
+      .min(1)
+      .refine((name) => !/^Figg[éeè] Consulting/i.test(name), {
+        message: 'Figgé Consulting is never a Position',
+      }),
+    title: z.string().min(1),
+    start: month,
+    /** Omitted while the Position is ongoing. */
+    end: month.optional(),
+    location: z.string().min(1).optional(),
+    intermediary: intermediary.optional(),
+    freelance: z.boolean().default(false),
+    partTime: z.boolean().default(false),
+    summary: z.string().min(1).optional(),
+    tags: z.array(z.string().min(1)).default([]),
+    projects: z.array(project).default([]),
+  })
+  .refine((p) => !p.end || compareNewestFirst(p.start, p.end) >= 0, {
+    message: 'A Position cannot end before it starts',
+    path: ['end'],
+  });

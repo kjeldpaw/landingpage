@@ -1,12 +1,12 @@
 ---
 // Education, certifications and skill groups.
 import { getCollection } from 'astro:content';
-import { compareNewestFirst, formatPeriod, hasPassed } from '../../lib/period';
+import { compareNewestFirst, compareSpansNewestFirst, formatPeriod, hasPassed, isoPeriod } from '../../lib/period';
 import { singleton } from '../../lib/singleton';
 
 const education = (await getCollection('education'))
   .map((entry) => entry.data)
-  .sort((a, b) => b.end - a.end || b.start - a.start);
+  .sort(compareSpansNewestFirst);
 
 // Expiry is checked against the build time, so a rebuild drops a lapsed certification.
 const builtAt = new Date();
@@ -24,7 +24,8 @@ const skills = await singleton('skills');
     {
       education.map(({ degree, institution, start, end }) => (
         <li>
-          <strong>{degree}</strong>, {institution}, {start}–{end}
+          <strong>{degree}</strong>, {institution},{' '}
+          <time datetime={isoPeriod(start)}>{formatPeriod(start)}</time>–<time datetime={isoPeriod(end)}>{formatPeriod(end)}</time>
         </li>
       ))
     }
