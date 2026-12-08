@@ -1,0 +1,19 @@
+company: JYSK
+title: Senior Java Developer
+start: '2025-01'
+end: '2026-01'
+freelance: true
+summary: Java, cloud and Kubernetes consultant.
+projects:
+  - name: Payment services
+    role: Lead Java Developer
+    start: '2025-11'
+    end: '2026-01'
+    description: Lead Java development of JYSK's payment services.
+    tags: [Java, Spring Boot, Keycloak, Elasticsearch, Kafka, OpenShift, Jenkins, GitHub Copilot]
+  - name: Order management service
+    role: Lead Java Developer
+    start: '2025-01'
+    end: '2025-10'
+    description: Maintenance and further development of the JYSK Order Management service.
+    tags: [Java, Spring Boot, MySQL, Elasticsearch, Kafka, Keycloak, OpenShift, Jenkins, GitHub Copilot]

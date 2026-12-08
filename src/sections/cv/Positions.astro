@@ -1,3 +1,88 @@
 ---
 // The timeline of Positions and their Projects, newest first.
+import { getCollection } from 'astro:content';
+import Period from './Period.astro';
+
+/** Ongoing Positions sort as if they end after every finished one. */
+const ONGOING = '9999-12';
+
+const positions = (await getCollection('positions'))
+  .map((entry) => entry.data)
+  .sort(
+    (a, b) =>
+      b.start.localeCompare(a.start) || (b.end ?? ONGOING).localeCompare(a.end ?? ONGOING),
+  );
+
+/** Positions that start before this month are Earlier roles: one line each, folded. */
+const EARLIER_BEFORE = '2016-01';
+const recent = positions.filter((position) => position.start >= EARLIER_BEFORE);
+const earlier = positions.filter((position) => position.start < EARLIER_BEFORE);
+
+const labels =(position: (typeof positions)[number]) =>
+  [
+    position.freelance && 'freelance',
+    position.partTime && 'part-time',
+    position.intermediary && `via ${position.intermediary}`,
+  ].filter(Boolean);
 ---
+
+<ol>
+  {
+    recent.map((position) => (
+      <li>
+        <h3>{position.company}</h3>
+        <p>
+          {position.title}
+          {labels(position).map((label) => ` · ${label}`)}
+          {' · '}
+          <Period start={position.start} end={position.end} />
+        </p>
+        {position.summary && <p>{position.summary}</p>}
+        {position.tags.length > 0 && (
+          <ul>
+            {position.tags.map((tag) => (
+              <li>{tag}</li>
+            ))}
+          </ul>
+        )}
+        {position.projects.length > 0 && (
+          <ul>
+            {position.projects.map((project) => (
+              <li>
+                <h4>{project.name}</h4>
+                <p>
+                  {project.role && `${project.role} · `}
+                  <Period start={project.start} end={project.end} />
+                </p>
+                <p>{project.description}</p>
+                <ul>
+                  {project.tags.map((tag) => (
+                    <li>{tag}</li>
+                  ))}
+                </ul>
+              </li>
+            ))}
+          </ul>
+        )}
+      </li>
+    ))
+  }
+</ol>
+
+{
+  earlier.length > 0 && (
+    <details>
+      <summary>Earlier roles</summary>
+      <ol>
+        {earlier.map((position) => (
+          <li>
+            <strong>{position.company}</strong> · {position.title}
+            {labels(position).map((label) => ` · ${label}`)}
+            {' · '}
+            <Period start={position.start} end={position.end} />
+          </li>
+        ))}
+      </ol>
+    </details>
+  )
+}

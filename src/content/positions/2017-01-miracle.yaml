@@ -1,0 +1,24 @@
+company: Miracle A/S
+title: Senior Consultant
+start: '2017-01'
+end: '2019-07'
+summary: Java consultant for various customers.
+projects:
+  - name: Roadside-assistance integrations on OpenShift (SOS International)
+    role: Developer, architect & coach
+    start: '2018-01'
+    end: '2019-07'
+    description: >-
+      Assisted SOS International in using their new Red Hat OpenShift platform.
+      Developed integrations and microservices for roadside assistance using
+      Red Hat JBoss Fuse on OpenShift, and educated SOS International developers
+      in the use of Red Hat middleware on OpenShift.
+    tags: [Apache Camel, Red Hat Fuse, ActiveMQ, Java EE, Spring Boot, Ansible, Jenkins, Keycloak, OpenShift, Maven, Git]
+  - name: Digital asset manager and leaflet application for Salling Group
+    role: Developer & architect
+    start: '2017-01'
+    end: '2017-12'
+    description: >-
+      Development of a digital asset manager and leaflet application on Adobe
+      AEM for Danish Supermarket / Salling Group.
+    tags: [Adobe AEM, Java EE, Apache Camel, AngularJS, JavaScript, HTML, CSS, Docker, Travis CI, Git]

@@ -1,0 +1,12 @@
+company: Lund&Bendsen A/S
+title: Consultant
+start: '2023-01'
+end: '2024-04'
+partTime: true
+projects:
+  - name: Coupa–Microsoft Dynamics integration for ISS
+    role: Scala Developer
+    start: '2023-01'
+    end: '2024-04'
+    description: Maintenance of the integration between Coupa and Microsoft Dynamics at ISS A/S.
+    tags: [Scala, Kafka, Microsoft Azure, OpenShift]

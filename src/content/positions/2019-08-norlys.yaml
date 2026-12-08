@@ -1,0 +1,16 @@
+company: Norlys
+title: Freelance Consultant
+start: '2019-08'
+end: '2024-12'
+intermediary: 7N
+freelance: true
+summary: Java, cloud and Kubernetes consultant.
+projects:
+  - name: NextGen provisioning platform
+    role: Lead Developer
+    start: '2019-08'
+    end: '2024-12'
+    description: >-
+      New provisioning platform for service providers. Microservice
+      architecture built on Spring Boot and Quarkus.
+    tags: [Java, Quarkus, Spring Boot, OpenShift, Kubernetes, MySQL, Go, Python, Keycloak, Apache Camel]
