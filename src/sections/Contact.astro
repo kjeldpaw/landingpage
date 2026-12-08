@@ -1,3 +1,27 @@
+---
+import { getEntry } from 'astro:content';
+
+const contact = await getEntry('contact', 'contact');
+if (!contact) throw new Error('Missing Contact: src/content/contact/contact.yaml');
+const { company, cvr, email, linkedin, github } = contact.data;
+
+/** Show a profile URL without its scheme and `www.`, e.g. `linkedin.com/in/pawfk`. */
+const display = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
+---
+
 <section aria-labelledby="contact">
   <h2 id="contact">Contact</h2>
+  <address>
+    <p>{company}</p>
+    <dl>
+      <dt>CVR</dt>
+      <dd>{cvr}</dd>
+      <dt>Email</dt>
+      <dd><a href={`mailto:${email}`}>{email}</a></dd>
+      <dt>LinkedIn</dt>
+      <dd><a href={linkedin}>{display(linkedin)}</a></dd>
+      <dt>GitHub</dt>
+      <dd><a href={github}>{display(github)}</a></dd>
+    </dl>
+  </address>
 </section>
