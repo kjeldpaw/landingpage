@@ -1,4 +1,10 @@
 ---
+import '@fontsource/roboto-mono/latin-400.css';
+import '@fontsource/roboto-mono/latin-500.css';
+import '@fontsource/inter/latin-400.css';
+import '@fontsource/inter/latin-600.css';
+import '../styles/global.css';
+
 interface Props {
   title: string;
   description: string;
@@ -14,7 +20,7 @@ const { title, description } = Astro.props;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-  </head>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />  </head>
   <body>
     <slot />
   </body>

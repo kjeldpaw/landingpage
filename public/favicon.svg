@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 106 114" role="img" aria-label="Figgé Consulting">
+  <title>Figgé Consulting</title>
+  <defs>
+    <linearGradient id="shade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4a4a4a"/>
+      <stop offset="1" stop-color="#000"/>
+    </linearGradient>
+  </defs>
+  <rect x="1" y="1" width="104" height="112" fill="url(#shade)" stroke="#000" stroke-width="2"/>
+  <path d="M20 83.5 L86 82" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+</svg>
