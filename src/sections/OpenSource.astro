@@ -1,3 +1,37 @@
+---
+import { getCollection } from 'astro:content';
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const month = (yearMonth: string) => {
+  const [year, m] = yearMonth.split('-');
+  return `${MONTHS[Number(m) - 1]} ${year}`;
+};
+
+const projects = (await getCollection('open-source')).sort((a, b) =>
+  b.data.since.localeCompare(a.data.since),
+);
+---
+
 <section aria-labelledby="open-source">
   <h2 id="open-source">Open source</h2>
+  {
+    projects.map(({ data }) => (
+      <article>
+        <h3>
+          <a href={data.repository}>{data.name}</a>
+        </h3>
+        <p>
+          {data.role}, since <time datetime={data.since}>{month(data.since)}</time>
+        </p>
+        <p>{data.description}</p>
+        {data.tags.length > 0 && (
+          <ul aria-label="Technologies">
+            {data.tags.map((tag) => (
+              <li>{tag}</li>
+            ))}
+          </ul>
+        )}
+      </article>
+    ))
+  }
 </section>
