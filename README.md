@@ -38,8 +38,10 @@ workflow's triggers, gate and secrets.
 
 ## Editing content
 
-All text on the page comes from data files, never from markup. Each kind of
-content is a *collection* made of two parts:
+All content on the page (names, titles, dates, descriptions, contact details)
+comes from data files, never from markup. Only fixed UI labels live in the
+markup, such as section headings, "Earlier roles", "via", "freelance" and
+"present". Each kind of content is a *collection* made of two parts:
 
 - `src/collections/<name>.ts`: the collection's schema (which fields exist,
   which are required, their types). Collections are discovered automatically;

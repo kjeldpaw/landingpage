@@ -8,9 +8,10 @@ import Contact from '../sections/Contact.astro';
 import { singleton } from '../lib/singleton';
 
 const { name, headline } = await singleton('profile');
+const { company } = await singleton('contact');
 ---
 
-<Base title={`${name}: ${headline}`} description={`${name}, ${headline}. Figgé Consulting.`}>
+<Base title={`${name}: ${headline}`} description={`${name}, ${headline}. ${company}.`}>
   <Hero />
   <main>
     <About />
