@@ -6,9 +6,9 @@ import { singleton } from '../lib/singleton';
 const { name, headline, availability } = await singleton('profile');
 ---
 
-<header>
+<header class="hero">
   <Logo />
   <h1>{name}</h1>
-  <p>{headline}</p>
-  {availability && <p><code><span class="prompt">$</span> available --from {isoPeriod(availability)}</code></p>}
+  <p class="headline">{headline}</p>
+  {availability && <p class="availability"><code><span class="prompt">$</span> available --from {isoPeriod(availability)}</code></p>}
 </header>

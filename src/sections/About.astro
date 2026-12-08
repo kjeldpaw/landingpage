@@ -8,6 +8,17 @@ const { portrait, about } = await singleton('profile');
 
 <section aria-labelledby="about">
   <h2 id="about">About</h2>
-  <Image src={portrait.src} alt={portrait.alt} width={240} densities={[1, 2]} format="webp" />
-  {about.map((paragraph) => <p>{paragraph}</p>)}
+  <div class="about">
+    <Image
+      class="portrait"
+      src={portrait.src}
+      alt={portrait.alt}
+      width={240}
+      densities={[1, 2]}
+      format="webp"
+    />
+    <div>
+      {about.map((paragraph) => <p>{paragraph}</p>)}
+    </div>
+  </div>
 </section>

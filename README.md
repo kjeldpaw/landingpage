@@ -41,11 +41,14 @@ workflow's triggers, gate and secrets.
 All content on the page (names, titles, dates, descriptions, contact details)
 comes from data files, never from markup. Only fixed UI labels live in the
 markup, such as section headings, "Earlier roles", "via", "freelance" and
-"present". Each kind of content is a *collection* made of two parts:
+"present". The one exception is the Logo (`src/components/Logo.astro`): its
+wordmark "Figgé Consulting" is fixed brand art, not content. Each kind of content is a *collection* made of two parts:
 
-- `src/collections/<name>.ts`: the collection's schema (which fields exist,
-  which are required, their types). Collections are discovered automatically;
-  adding one means adding this file and its data folder, nothing else.
+- `src/collections/<name>.ts`: exports the collection's `schema` (which
+  fields exist, which are required, their types). Collections are discovered
+  automatically and their loader is derived from the file name in
+  `src/content.config.ts`; adding one means adding this file and its data
+  folder, nothing else.
 - `src/content/<name>/`: the data, as YAML files that must match the schema.
   For example, `src/content/profile/profile.yaml` holds the name and headline
   shown in the hero.
@@ -53,6 +56,11 @@ markup, such as section headings, "Earlier roles", "via", "freelance" and
 To change the page, edit the YAML under `src/content/` and run `npm test` (or
 `npm run build`). A missing or malformed field fails the build with a message
 naming the file and field, so broken data never reaches production.
+
+Intermediaries (the agency in "via 7N") are a fixed list: the `intermediary`
+enum in `src/collections/positions.ts`. A Position contracted through a new
+agency needs that agency added to the enum first. This is deliberate: a typo
+in a Position's `intermediary` fails the build instead of reaching the page.
 
 The CV follows LinkedIn ([linkedin.com/in/pawfk](https://www.linkedin.com/in/pawfk))
 for company, title and dates. If the site and LinkedIn disagree, update LinkedIn

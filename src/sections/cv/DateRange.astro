@@ -1,10 +1,25 @@
 ---
 // A Span of months, e.g. "Aug 2019 – Dec 2024", or "Feb 2026 – present" when there is no end.
-import { formatPeriod, isoPeriod, type Span } from '../../lib/period';
+// With `years`, only the years show ("1997 – 1999", or "2002" when it starts and
+// ends in the same year); `datetime` keeps the month.
+import { formatPeriod, isoPeriod, type Period, type Span } from '../../lib/period';
 
-type Props = Span;
+interface Props extends Span {
+  years?: boolean;
+}
 
-const { start, end } = Astro.props;
+const { start, end, years = false } = Astro.props;
+const format = (p: Period) => formatPeriod(years ? { year: p.year } : p);
+const singleYear = years && end?.year === start.year;
 ---
 
-<time datetime={isoPeriod(start)}>{formatPeriod(start)}</time> – {end ? <time datetime={isoPeriod(end)}>{formatPeriod(end)}</time> : 'present'}
+{
+  singleYear ? (
+    <time datetime={isoPeriod(start)}>{format(start)}</time>
+  ) : (
+    <>
+      <time datetime={isoPeriod(start)}>{format(start)}</time> –{' '}
+      {end ? <time datetime={isoPeriod(end)}>{format(end)}</time> : 'present'}
+    </>
+  )
+}

@@ -5,10 +5,12 @@ import type { CollectionEntry } from 'astro:content';
 import DateRange from './DateRange.astro';
 
 interface Props {
+  /** Show years only, as Earlier roles do. */
+  years?: boolean;
   position: CollectionEntry<'positions'>['data'];
 }
 
-const { position } = Astro.props;
+const { position, years = false } = Astro.props;
 
 const employmentTerms = [
   position.freelance && 'freelance',
@@ -20,4 +22,4 @@ const employmentTerms = [
 {position.title}
 {employmentTerms.map((term) => ` · ${term}`)}
 {' · '}
-<DateRange start={position.start} end={position.end} />
+<DateRange start={position.start} end={position.end} years={years} />

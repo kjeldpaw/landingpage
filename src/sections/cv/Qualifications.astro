@@ -1,12 +1,13 @@
 ---
 // Education, certifications and skill groups.
 import { getCollection } from 'astro:content';
-import { compareNewestFirst, formatPeriod, hasPassed } from '../../lib/period';
+import { compareNewestFirst, compareSpansNewestFirst, formatPeriod, hasPassed, isoPeriod } from '../../lib/period';
+import Tags from '../../components/Tags.astro';
 import { singleton } from '../../lib/singleton';
 
 const education = (await getCollection('education'))
   .map((entry) => entry.data)
-  .sort((a, b) => b.end - a.end || b.start - a.start);
+  .sort(compareSpansNewestFirst);
 
 // Expiry is checked against the build time, so a rebuild drops a lapsed certification.
 const builtAt = new Date();
@@ -18,22 +19,23 @@ const certifications = (await getCollection('certifications'))
 const skills = await singleton('skills');
 ---
 
-<section aria-labelledby="education">
+<section class="qualification" aria-labelledby="education">
   <h3 id="education">Education</h3>
-  <ul>
+  <ul class="entries">
     {
       education.map(({ degree, institution, start, end }) => (
         <li>
-          <strong>{degree}</strong>, {institution}, {start}–{end}
+          <strong>{degree}</strong>, {institution},{' '}
+          <time datetime={isoPeriod(start)}>{formatPeriod(start)}</time>–<time datetime={isoPeriod(end)}>{formatPeriod(end)}</time>
         </li>
       ))
     }
   </ul>
 </section>
 
-<section aria-labelledby="certifications">
+<section class="qualification" aria-labelledby="certifications">
   <h3 id="certifications">Certifications and courses</h3>
-  <ul>
+  <ul class="entries">
     {
       certifications.map(({ name, issuer, issued, expires }) => (
         <li>
@@ -45,18 +47,14 @@ const skills = await singleton('skills');
   </ul>
 </section>
 
-<section aria-labelledby="skills">
+<section class="qualification" aria-labelledby="skills">
   <h3 id="skills">Skills</h3>
   {
     skills.groups.map(({ name, skills }) => (
-      <>
+      <div class="skill-group">
         <h4>{name}</h4>
-        <ul>
-          {skills.map((skill) => (
-            <li>{skill}</li>
-          ))}
-        </ul>
-      </>
+        <Tags tags={skills} label={name} />
+      </div>
     ))
   }
 </section>
