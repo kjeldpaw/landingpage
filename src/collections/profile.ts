@@ -19,6 +19,13 @@ export default defineCollection({
         .regex(/^\d{4}-(0[1-9]|1[0-2])$/, 'availability must be a month, YYYY-MM')
         .nullish(),
       /** Portrait: a photo next to the YAML file, optimised at build time. */
+      /** About: short paragraphs of plain text, in order. */
+      about: z.array(z.string().min(1)).min(1),
+      /**
+       * Set while the About text is a draft awaiting Paw's approval. Not
+       * rendered; the cutover (#40) removes it once Paw has approved the text.
+       */
+      aboutPendingReview: z.boolean().optional(),
       portrait: z.object({
         src: image(),
         alt: z.string().min(1),

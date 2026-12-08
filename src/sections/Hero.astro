@@ -11,5 +11,5 @@ const { name, headline, availability } = profile.data;
   <Logo />
   <h1>{name}</h1>
   <p>{headline}</p>
-  {availability && <p><code>$ available --from {availability}</code></p>}
+  {availability && <p><code><span class="prompt">$</span> available --from {availability}</code></p>}
 </header>

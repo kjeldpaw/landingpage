@@ -3,6 +3,27 @@ headline: Lead Developer & Platform Engineer
 # Availability: the month (YYYY-MM) Paw can take a new freelance Position.
 # Leave it empty to hide the line in the hero.
 availability: "2027-07"
+# DRAFT, PENDING PAW'S REVIEW: the About text below is a draft written from
+# the Darize CV summary. Paw must approve it before cutover; the cutover
+# ticket (#40) removes `aboutPendingReview` and this comment.
+aboutPendingReview: true
+about:
+  - >-
+    I'm a developer and platform engineer with more than 25 years' experience
+    building software, from web applications to business-critical systems in
+    telecoms, banking and retail. Since 2019 I have worked freelance through
+    Figgé Consulting.
+  - >-
+    Today I operate and develop container platforms on Red Hat OpenShift and
+    Kubernetes: cluster upgrades, deep troubleshooting, performance and
+    scaling, security, monitoring and automation. Having built the services
+    that run on these platforms, I know what developers need from them.
+  - >-
+    On the development side I work in Java with Quarkus and Spring Boot, and I
+    lead the open-source Quarkus extension for NATS JetStream. I use AI coding
+    assistants such as Claude and GitHub Copilot in my everyday work, while I
+    stay responsible for design, review and quality. I like simple solutions to
+    hard problems, as lead developer, architect or coach.
 portrait:
   src: ./portrait.jpg
   alt: Portrait of Paw Figgé Kjeldgaard
