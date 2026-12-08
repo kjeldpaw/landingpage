@@ -26,7 +26,15 @@ const monthName = (month: string) =>
       <li>
         <h3>{position.company}</h3>
         <p>
-          {position.title} ·{' '}
+          {position.title}
+          {[
+            position.freelance && 'freelance',
+            position.partTime && 'part-time',
+            position.intermediary && `via ${position.intermediary}`,
+          ]
+            .filter(Boolean)
+            .map((label) => ` · ${label}`)}
+          {' · '}
           <time datetime={position.start}>{monthName(position.start)}</time> –{' '}
           {position.end ? <time datetime={position.end}>{monthName(position.end)}</time> : 'present'}
         </p>

@@ -23,6 +23,15 @@ describe('CV timeline', () => {
     expect(starts).toEqual([...starts].sort().reverse());
   });
 
+  it('shows "via 7N" only on the Norlys 2019–2024 Position', async () => {
+    const withIntermediary = (await positions()).filter((p) => /via 7N/.test(p.text));
+
+    expect(withIntermediary).toHaveLength(1);
+    expect(withIntermediary[0].text).toContain('Norlys');
+    expect(withIntermediary.map(start)).toEqual(['2019-08']);
+    expect(withIntermediary[0].querySelectorAll('time').at(1)?.getAttribute('datetime')).toBe('2024-12');
+  });
+
   it('fails the build when a Position has no start date', async () => {
     const site = await buildSite({
       'positions/2025-01-jysk.yaml': 'company: JYSK\ntitle: Senior Java Developer\nend: "2026-01"\n',
