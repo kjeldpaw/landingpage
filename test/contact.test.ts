@@ -56,6 +56,26 @@ describe('Contact', () => {
     );
   });
 
+  it('names the company from the Contact data in the meta description', async () => {
+    const description = (html: HTMLElement) =>
+      html.querySelector('meta[name="description"]')?.getAttribute('content') ?? '';
+    expect(description(await page())).toContain('Figgé Consulting');
+
+    const site = await buildSite({
+      'contact/contact.yaml': [
+        'company: Analytical Engines Ltd',
+        'cvr: "12345678"',
+        'email: ada@example.com',
+        'linkedin: https://www.linkedin.com/in/ada',
+        'github: https://github.com/ada',
+        '',
+      ].join('\n'),
+    });
+    expect(site.ok, site.output).toBe(true);
+    expect(description(await site.page())).toContain('Analytical Engines Ltd');
+    expect(description(await site.page())).not.toContain('Figgé Consulting');
+  });
+
   it('fails the build when the CVR is not eight digits', async () => {
     const site = await buildSite({
       'contact/contact.yaml': [

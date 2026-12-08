@@ -38,8 +38,10 @@ workflow's triggers, gate and secrets.
 
 ## Editing content
 
-All text on the page comes from data files, never from markup. Each kind of
-content is a *collection* made of two parts:
+All content on the page (names, titles, dates, descriptions, contact details)
+comes from data files, never from markup. Only fixed UI labels live in the
+markup, such as section headings, "Earlier roles", "via", "freelance" and
+"present". Each kind of content is a *collection* made of two parts:
 
 - `src/collections/<name>.ts`: the collection's schema (which fields exist,
   which are required, their types). Collections are discovered automatically;
@@ -93,8 +95,14 @@ Secrets). They are never committed; the workflow reads them only through
 | ------------------ | ------------------------------------------------------------- |
 | `SFTP_HOST`        | one.com SFTP host name, e.g. `ssh.example.one.com`            |
 | `SFTP_USER`        | SFTP user name                                                |
-| `SFTP_PASSWORD`    | SFTP password                                                 |
+| `SFTP_PASSWORD`    | SFTP password (not needed when `SFTP_PRIVATE_KEY` is set)     |
+| `SFTP_PRIVATE_KEY` | Optional: an SSH private key (unencrypted, PEM/OpenSSH text)  |
 | `SFTP_REMOTE_PATH` | Web root on the server to mirror into, e.g. `/www`            |
+
+Set either `SFTP_PASSWORD` or `SFTP_PRIVATE_KEY`. When `SFTP_PRIVATE_KEY` is set
+the deploy logs in with the key and ignores the password; otherwise it uses the
+password. Both reach the deploy through environment variables, never a command
+line.
 
 The deploy job trusts the server's SSH host key as scanned at deploy time
 (`ssh-keyscan`).

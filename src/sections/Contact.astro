@@ -1,9 +1,7 @@
 ---
-import { getEntry } from 'astro:content';
+import { singleton } from '../lib/singleton';
 
-const contact = await getEntry('contact', 'contact');
-if (!contact) throw new Error('Missing Contact: src/content/contact/contact.yaml');
-const { company, cvr, email, linkedin, github } = contact.data;
+const { company, cvr, email, linkedin, github } = await singleton('contact');
 
 /** Show a profile URL without its scheme and `www.`, e.g. `linkedin.com/in/pawfk`. */
 const display = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');

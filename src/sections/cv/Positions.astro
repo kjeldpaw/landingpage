@@ -1,29 +1,18 @@
 ---
 // The timeline of Positions and their Projects, newest first.
 import { getCollection } from 'astro:content';
-import Period from './Period.astro';
-
-/** Ongoing Positions sort as if they end after every finished one. */
-const ONGOING = '9999-12';
+import { compareSpansNewestFirst } from '../../lib/period';
+import DateRange from './DateRange.astro';
+import PositionLine from './PositionLine.astro';
 
 const positions = (await getCollection('positions'))
   .map((entry) => entry.data)
-  .sort(
-    (a, b) =>
-      b.start.localeCompare(a.start) || (b.end ?? ONGOING).localeCompare(a.end ?? ONGOING),
-  );
+  .sort(compareSpansNewestFirst);
 
-/** Positions that start before this month are Earlier roles: one line each, folded. */
-const EARLIER_BEFORE = '2016-01';
-const recent = positions.filter((position) => position.start >= EARLIER_BEFORE);
-const earlier = positions.filter((position) => position.start < EARLIER_BEFORE);
-
-const labels =(position: (typeof positions)[number]) =>
-  [
-    position.freelance && 'freelance',
-    position.partTime && 'part-time',
-    position.intermediary && `via ${position.intermediary}`,
-  ].filter(Boolean);
+/** Positions that start before this year are Earlier roles: one line each, folded. */
+const EARLIER_BEFORE = 2016;
+const recent = positions.filter((position) => position.start.year >= EARLIER_BEFORE);
+const earlier = positions.filter((position) => position.start.year < EARLIER_BEFORE);
 ---
 
 <ol>
@@ -32,10 +21,7 @@ const labels =(position: (typeof positions)[number]) =>
       <li>
         <h3>{position.company}</h3>
         <p>
-          {position.title}
-          {labels(position).map((label) => ` · ${label}`)}
-          {' · '}
-          <Period start={position.start} end={position.end} />
+          <PositionLine position={position} />
         </p>
         {position.summary && <p>{position.summary}</p>}
         {position.tags.length > 0 && (
@@ -52,7 +38,7 @@ const labels =(position: (typeof positions)[number]) =>
                 <h4>{project.name}</h4>
                 <p>
                   {project.role && `${project.role} · `}
-                  <Period start={project.start} end={project.end} />
+                  <DateRange start={project.start} end={project.end} />
                 </p>
                 <p>{project.description}</p>
                 <ul>
@@ -76,10 +62,7 @@ const labels =(position: (typeof positions)[number]) =>
       <ol>
         {earlier.map((position) => (
           <li>
-            <strong>{position.company}</strong> · {position.title}
-            {labels(position).map((label) => ` · ${label}`)}
-            {' · '}
-            <Period start={position.start} end={position.end} />
+            <strong>{position.company}</strong> · <PositionLine position={position} />
           </li>
         ))}
       </ol>

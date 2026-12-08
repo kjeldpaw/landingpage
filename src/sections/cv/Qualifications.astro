@@ -1,7 +1,8 @@
 ---
 // Education, certifications and skill groups.
-import { getCollection, getEntry } from 'astro:content';
+import { getCollection } from 'astro:content';
 import { compareNewestFirst, formatPeriod, hasPassed } from '../../lib/period';
+import { singleton } from '../../lib/singleton';
 
 const education = (await getCollection('education'))
   .map((entry) => entry.data)
@@ -14,8 +15,7 @@ const certifications = (await getCollection('certifications'))
   .filter((c) => !c.expires || !hasPassed(c.expires, builtAt))
   .sort((a, b) => compareNewestFirst(a.issued, b.issued) || a.name.localeCompare(b.name));
 
-const skills = await getEntry('skills', 'skills');
-if (!skills) throw new Error('Missing skills: src/content/skills/skills.yaml');
+const skills = await singleton('skills');
 ---
 
 <section aria-labelledby="education">
@@ -48,7 +48,7 @@ if (!skills) throw new Error('Missing skills: src/content/skills/skills.yaml');
 <section aria-labelledby="skills">
   <h3 id="skills">Skills</h3>
   {
-    skills.data.groups.map(({ name, skills }) => (
+    skills.groups.map(({ name, skills }) => (
       <>
         <h4>{name}</h4>
         <ul>

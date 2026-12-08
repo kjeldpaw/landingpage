@@ -32,6 +32,13 @@ describe('CV timeline', () => {
     expect(withIntermediary[0].querySelectorAll('time').at(1)?.getAttribute('datetime')).toBe('2024-12');
   });
 
+  it('says "freelance" once on the Norlys 2019–2024 Position: "Consultant · freelance · via 7N"', async () => {
+    const norlys = (await positions()).find((p) => start(p) === '2019-08' && /Norlys/.test(p.text))!;
+    const line = norlys.querySelector('p')!.text.replace(/\s+/g, ' ');
+
+    expect(line).toMatch(/^Consultant · freelance · via 7N · Aug 2019 – Dec 2024$/);
+  });
+
   it('shows the Projects of Positions from 2016 onward, by descriptive name', async () => {
     const projectNames = (await positions())
       .filter((p) => start(p)! >= '2016')
