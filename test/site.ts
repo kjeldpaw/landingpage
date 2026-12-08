@@ -7,6 +7,7 @@
  *   the build (or that different content renders differently).
  */
 import { execFile } from 'node:child_process';
+import { stripVTControlCharacters } from 'node:util';
 import { cp, mkdtemp, readFile, rm, writeFile, mkdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
@@ -30,8 +31,9 @@ export function astroBuild(env: Record<string, string> = {}): Promise<BuildResul
     execFile(
       process.execPath,
       [ASTRO, 'build'],
-      { cwd: ROOT, env: { ...process.env, ...env }, maxBuffer: 64 * 1024 * 1024 },
-      (error, stdout, stderr) => done({ ok: !error, output: `${stdout}\n${stderr}` }),
+      { cwd: ROOT, env: { ...process.env, FORCE_COLOR: '0', NO_COLOR: '1', ...env }, maxBuffer: 64 * 1024 * 1024 },
+      (error, stdout, stderr) =>
+        done({ ok: !error, output: stripVTControlCharacters(`${stdout}\n${stderr}`) }),
     );
   });
 }
