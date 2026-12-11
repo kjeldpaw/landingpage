@@ -83,21 +83,36 @@ request:
    It transfers one file at a time, because one.com rate-limits rapid requests
    (HTTP 429).
 
+### Current setup
+
+Deploy is **on**: every push to `master` that passes the tests goes live on
+https://figge.dk within a few minutes. The first deploy ran on 8 December 2026
+and replaced the old hand-edited template site, which was archived outside this
+repository beforehand.
+
+- To publish a change, merge or push it to `master`, then watch the
+  "Deploy to one.com" job under the repository's Actions tab.
+- There is no manual "Run workflow" button. To redeploy without a content
+  change, push an empty commit: `git commit --allow-empty -m "Redeploy"`.
+- To roll back, revert the commit on `master` and push. The next deploy mirrors
+  the reverted build.
+- The deploy logs in with the password (`SFTP_PASSWORD`); no
+  `SFTP_PRIVATE_KEY` is set.
+
 ### Deploy switch
 
-Deploy is off until the repository variable `DEPLOY_ENABLED` is set to `true`
-(GitHub: Settings → Secrets and variables → Actions → Variables). Any other
-value, or no variable, skips the deploy job; install, test and build still run.
-
-Before turning it on for the first time, archive the current live site from
-one.com outside this repository: the first deploy deletes everything in the web
-root that is not part of the build.
+The repository variable `DEPLOY_ENABLED` (GitHub: Settings → Secrets and
+variables → Actions → Variables) turns deploy on or off. It is set to `true`.
+Any other value, or no variable, skips the deploy job; install, test and build
+still run. To pause deploys, for example while making several changes that
+should go live together, set it to `false`.
 
 ### Required secrets
 
-Add these as repository secrets (Settings → Secrets and variables → Actions →
-Secrets). They are never committed; the workflow reads them only through
-`secrets.*`, and only in the deploy job.
+These repository secrets (Settings → Secrets and variables → Actions → Secrets)
+are set. They are never committed; the workflow reads them only through
+`secrets.*`, and only in the deploy job. Secret names must match exactly: a
+missing `SFTP_REMOTE_PATH`, for example, would mirror into the wrong directory.
 
 | Secret             | Value                                                         |
 | ------------------ | ------------------------------------------------------------- |
@@ -114,3 +129,13 @@ line.
 
 The deploy job trusts the server's SSH host key as scanned at deploy time
 (`ssh-keyscan`).
+
+### If a deploy fails
+
+- **Install, test or build failed:** nothing was uploaded and the live site is
+  unchanged. Fix the cause and push again.
+- **Login failed:** check that the four secrets above exist with exactly these
+  names, and that the one.com SFTP password has not changed.
+- **HTTP 429 or dropped connections:** one.com rate-limits rapid requests. The
+  mirror already transfers one file at a time and retries, so rerun the failed
+  job from the Actions tab.
