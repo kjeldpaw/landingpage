@@ -18,7 +18,7 @@ Add a rule each time a human reviewer catches something the automated review mis
   from markup, as `README.md` describes. Only fixed UI labels and the Logo live
   in markup.
 - The built site has no client-side JavaScript, cookies, analytics or
-  third-party requests (`docs/adr/0001-static-site-with-astro.md`).
+  third-party requests (`README.md`, `docs/adr/0001-static-site-with-astro.md`).
 - Words follow `GLOSSARY.md`. A new term is added there in the same PR.
 - A PR does not contradict an accepted ADR in `docs/adr/`. Changing a decision
   means a new ADR in the same PR.
