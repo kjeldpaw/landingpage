@@ -1,9 +1,9 @@
 # Review standards
 
 The software factory's automated review reads this file. This repository has no
-`AGENTS.md`; its standards are `README.md`, `GLOSSARY.md` and `docs/adr/`. A PR
-fails review only for breaching a rule written in one of them, or the ticket it
-closes.
+`AGENTS.md`; its standards are this file, `README.md`, `GLOSSARY.md` and
+`docs/adr/`. A PR fails review only for breaching a rule written in one of
+them, or the ticket it closes.
 
 Add a rule each time a human reviewer catches something the automated review missed.
 
