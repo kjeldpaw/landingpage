@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# Prepares landingpage for a software-factory run, on a fresh ubuntu-latest runner with
+# no secrets: puts Node.js 24 on the path and installs dependencies, so the
+# agent can run npm test and npm run build straight away.
+#
+# Runs as a GitHub Actions step, so what it writes to $GITHUB_PATH reaches the
+# agent's later steps.
+set -euo pipefail
+
+if [[ "$(node --version 2>/dev/null)" != v24.* ]]; then
+  version=$(curl -fsSL https://nodejs.org/dist/index.json \
+    | python3 -c 'import json,sys; print(next(r["version"] for r in json.load(sys.stdin) if r["version"].startswith("v24.")))')
+  dir="${RUNNER_TEMP:-/tmp}/node-$version"
+  mkdir -p "$dir"
+  curl -fsSL "https://nodejs.org/dist/$version/node-$version-linux-x64.tar.xz" | tar -xJ -C "$dir" --strip-components=1
+  export PATH="$dir/bin:$PATH"
+  if [[ -n "${GITHUB_PATH:-}" ]]; then echo "$dir/bin" >> "$GITHUB_PATH"; fi
+fi
+node --version
+
+npm ci --no-audit --no-fund
